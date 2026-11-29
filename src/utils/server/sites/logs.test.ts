@@ -4,7 +4,7 @@ import { LARAVEL_LOG, parseTail, tailScript, validLogRequest } from './logs'
 
 describe('validLogRequest', () => {
   it('accepts app logs inside the site and web server logs under /var/log', () => {
-    expect(validLogRequest({ site: 'app', source: 'app', file: LARAVEL_LOG, lines: 9999 })).toEqual({ site: 'app', source: 'app', file: LARAVEL_LOG, lines: 500 })
+    expect(validLogRequest({ site: 'app', source: 'app', file: LARAVEL_LOG, lines: 9999 })).toEqual({ site: 'app', source: 'app', file: LARAVEL_LOG, lines: 500, user: null })
     expect(validLogRequest({ site: 'app', source: 'error', file: '/var/log/nginx/error.log' }).lines).toBe(200)
   })
 
@@ -15,6 +15,7 @@ describe('validLogRequest', () => {
     expect(() => validLogRequest({ site: 'app', source: 'access', file: '/var/log/auth.log' })).toThrow('not allowed')
     expect(() => validLogRequest({ site: 'App;', source: 'app', file: LARAVEL_LOG })).toThrow('Invalid site name')
     expect(() => validLogRequest({ site: 'app', source: 'other', file: LARAVEL_LOG })).toThrow('Invalid log source')
+    expect(() => validLogRequest({ site: 'app', source: 'app', file: LARAVEL_LOG, user: 'deploy;id' })).toThrow('valid user name')
   })
 })
 

@@ -44,13 +44,13 @@ const off = () => () => {}
 
 const sslCheck = vi.fn(() => ok(report))
 
-function installApi() {
+function installApi(sites = [app]) {
   const tail = vi.fn(() => ok({ state: 'ok', text: '[2026-11-07] production.ERROR: boom\n' }))
   Object.assign(window, {
     novadeck: {
       deploy: {
         runnerInfo: () => ok({ installed: true, version: 3, bundledVersion: 3 }),
-        list: () => ok([app]),
+        list: () => ok(sites),
         drift: () => ok(null),
         onChanged: off,
         onFinished: off,
@@ -120,8 +120,26 @@ describe('Sites section', () => {
     const tabs = screen.getByRole('tablist', { name: 'Site sections' })
     expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Overview', 'Deployments', 'Pipeline', 'Domains & HTTPS', 'Environment', 'Workers & cron', 'Logs', 'Commands', 'Settings'])
     expect(within(tabs).getByRole('tab', { name: /Domains & HTTPS/ })).toContainElement(screen.getByLabelText('has a problem'))
-    await waitFor(() => expect(tail).toHaveBeenCalledWith('c1', { site: 'app', source: 'app', file: 'storage/logs/laravel.log', lines: 8 }))
+    await waitFor(() => expect(tail).toHaveBeenCalledWith('c1', { site: 'app', source: 'app', file: 'storage/logs/laravel.log', lines: 12, user: null }))
+    expect(tail).toHaveBeenCalledWith('c1', { site: 'app', source: 'app', file: 'storage/logs/laravel.log', lines: 200, user: null })
     expect(await screen.findByText('[2026-11-07] production.ERROR: boom')).toBeInTheDocument()
+  })
+
+  it('shows the status, the HTTPS problem and the next step on the overview of a live site', async () => {
+    installApi()
+    renderSection({ section: 'sites', sub: 'site', params: { site: 'app' } })
+    expect(await screen.findByRole('heading', { name: 'Live and up to date' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Worth doing' })).toHaveTextContent('HTTPS needs attention')
+    expect(screen.getByRole('button', { name: /Recent deployments|Add invoice export/ })).toBeInTheDocument()
+  })
+
+  it('shows only the setup checklist for a site that was never deployed', async () => {
+    installApi([makeSummary({ config: { ...app.config }, state: { current: '', currentRelease: '' }, history: [] })])
+    renderSection({ section: 'sites', sub: 'site', params: { site: 'app' } })
+    const checklist = await screen.findByRole('region', { name: 'Setup checklist' })
+    expect(within(checklist).getByText('Run the first deploy')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Site status' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Recent deployments' })).not.toBeInTheDocument()
   })
 
   it('checks HTTPS again when Create site closes, so a new site shows its certificate', async () => {

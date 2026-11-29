@@ -20,13 +20,14 @@ export function useSiteLog(connectionId: string, site: string, option: LogSource
   const pending = useRef(false)
   const source = option?.source
   const file = option?.file
+  const user = option?.user ?? null
 
   const load = useCallback(async () => {
     if (!source || !file) return
     const request = ++latest.current
     pending.current = true
     setLoading(true)
-    const response = await serverApi().sites.tail(connectionId, { site, source, file, lines })
+    const response = await serverApi().sites.tail(connectionId, { site, source, file, lines, user })
     if (request !== latest.current) return
     pending.current = false
     setLoading(false)
@@ -34,7 +35,7 @@ export function useSiteLog(connectionId: string, site: string, option: LogSource
       setResult(response.data)
       setError(null)
     } else setError(response.error)
-  }, [connectionId, site, source, file, lines])
+  }, [connectionId, site, source, file, lines, user])
 
   useEffect(() => {
     setResult(null)

@@ -4,11 +4,13 @@ export type TableCommand =
   | { kind: 'filter'; table: string; column: string; operator: FilterOperator; value: string }
   | { kind: 'row'; table: string; value: string }
 
-const NAME = '[^\\s.@:=<>!"\']+'
+const NAME = '[^\\s.@:=<>!~"\']+'
 const FILTER = new RegExp(`^(${NAME})[.@](${NAME})?(.*)$`)
 const ROW = new RegExp(`^(${NAME}):(\\S+)$`)
 
 const SYMBOLS: [string, FilterOperator][] = [
+  ['!~', 'not_contains'],
+  ['~', 'contains'],
   ['!=', 'not_equals'],
   ['<>', 'not_equals'],
   ['==', 'equals'],
@@ -17,6 +19,11 @@ const SYMBOLS: [string, FilterOperator][] = [
   ['=', 'equals'],
   ['>', 'greater_than'],
   ['<', 'less_than']
+]
+
+const OPERATOR_WORDS: [RegExp, FilterOperator][] = [
+  [/^not\s+contains(\s+|$)/i, 'not_contains'],
+  [/^contains(\s+|$)/i, 'contains']
 ]
 
 const NULL_WORDS: Record<string, FilterOperator> = {
@@ -38,6 +45,8 @@ function criteria(rest: string): { operator: FilterOperator; value: string } {
   if (nullOperator) return { operator: nullOperator, value: '' }
   const symbol = SYMBOLS.find(([prefix]) => text.startsWith(prefix))
   if (symbol) return { operator: symbol[1], value: unquote(text.slice(symbol[0].length).trim()) }
+  const word = OPERATOR_WORDS.find(([pattern]) => pattern.test(text))
+  if (word) return { operator: word[1], value: unquote(text.replace(word[0], '')) }
   return { operator: 'contains', value: unquote(text) }
 }
 
@@ -47,6 +56,6 @@ export function parseTableCommand(text: string): TableCommand | null {
   const filter = FILTER.exec(text)
   if (!filter) return null
   const [, table, column = '', rest] = filter
-  if (rest !== '' && !/^[\s=<>!]/.test(rest)) return null
+  if (rest !== '' && !/^[\s=<>!~]/.test(rest)) return null
   return { kind: 'filter', table, column, ...criteria(rest) }
 }

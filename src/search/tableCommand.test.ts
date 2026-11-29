@@ -20,7 +20,14 @@ describe('parseTableCommand', () => {
     ['books.id>=100', 'greater_or_equal', '100'],
     ['books.id<5', 'less_than', '5'],
     ['books.id<=5', 'less_or_equal', '5'],
-    ['users.email=a@b.com', 'equals', 'a@b.com']
+    ['users.email=a@b.com', 'equals', 'a@b.com'],
+    ['books.title~fox', 'contains', 'fox'],
+    ['books.title ~ fox', 'contains', 'fox'],
+    ['books.title!~fox', 'not_contains', 'fox'],
+    ['books.title contains fox', 'contains', 'fox'],
+    ['books.title CONTAINS "red fox"', 'contains', 'red fox'],
+    ['books.title not contains fox', 'not_contains', 'fox'],
+    ['books.title containsfox', 'contains', 'containsfox']
   ])('reads %s', (text, operator, value) => {
     expect(parseTableCommand(text)).toMatchObject({ kind: 'filter', operator, value })
   })

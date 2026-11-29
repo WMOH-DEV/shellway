@@ -1,4 +1,5 @@
 import type { SiteLogRequest, SiteLogResult, SiteLogSource } from './types'
+import { assertOwner } from '../../createSite/validate'
 import { asRecord, siteName } from './validate'
 import { isWebLogPath } from './vhost'
 
@@ -24,7 +25,8 @@ export function validLogRequest(raw: unknown): SiteLogRequest {
   if (!source) throw new Error('Invalid log source')
   if (typeof r.file !== 'string') throw new Error('Log file is missing')
   const lines = typeof r.lines === 'number' && Number.isInteger(r.lines) ? Math.min(Math.max(r.lines, 1), MAX_LINES) : 200
-  return { site: siteName(r.site), source, file: logFile(source, r.file), lines }
+  const user = typeof r.user === 'string' ? assertOwner(r.user) : null
+  return { site: siteName(r.site), source, file: logFile(source, r.file), lines, user }
 }
 
 function targetLines(request: SiteLogRequest): string[] {
