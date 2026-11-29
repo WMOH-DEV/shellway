@@ -1,3 +1,4 @@
+import { APT_UPDATE } from '../../server/apt'
 import { describe, expect, it } from 'vitest'
 import type { PrepFacts } from '../../../types/ssl'
 import { availableRoutes, certbotSetupNote, installPlan, installScript, isCertbotReady } from './installPlan'
@@ -43,7 +44,7 @@ describe('installPlan', () => {
 
   it('offers distribution packages on Debian and Ubuntu', () => {
     expect(commands(facts(), 'distro')).toEqual([
-      'run apt-get update',
+      `run ${APT_UPDATE}`,
       'run DEBIAN_FRONTEND=noninteractive apt-get install -y --no-remove certbot python3-certbot-nginx',
       'check certbot --version',
       'check certbot plugins --text | grep -w nginx',

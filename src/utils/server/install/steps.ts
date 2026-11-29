@@ -1,5 +1,5 @@
 import type { ActionStep } from '@/types/server/core'
-import { APT_ENV, APT_GET, APT_INSTALL, assertPackageName } from '../apt'
+import { APT_ENV, APT_INSTALL, APT_UPDATE, assertPackageName } from '../apt'
 import type { InstallRecipe } from './types'
 
 export interface StepTiming {
@@ -27,7 +27,7 @@ export function rootStep(id: string, label: string, lines: string[], timing: Ste
   }
 }
 
-export const aptUpdate = (): string[] => [APT_ENV, `${APT_GET} update`]
+export const aptUpdate = (): string[] => [APT_ENV, APT_UPDATE]
 
 export const aptInstall = (packages: string[]): string[] => [...aptUpdate(), `${APT_INSTALL} ${packages.map(assertPackageName).join(' ')}`]
 

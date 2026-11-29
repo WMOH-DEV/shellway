@@ -1,5 +1,6 @@
 import type { DatabaseEngine, PhpTools } from '@/types/createSite'
 import { EXIT_REFUSED } from '../ssl/originCa/exitCodes'
+import { APT_UPDATE } from '../server/apt'
 import { assertPhpVersion } from './validate'
 
 export const REQUIRED_PHP_SUFFIXES = ['fpm', 'cli', 'mbstring', 'xml', 'curl', 'zip']
@@ -55,7 +56,7 @@ export function installPhpScript(version: string, packages: string[]): string {
   return [
     'set -e',
     'export DEBIAN_FRONTEND=noninteractive',
-    'apt-get -o DPkg::Lock::Timeout=120 update',
+    APT_UPDATE,
     `apt-get -o DPkg::Lock::Timeout=120 install -y --no-remove ${names.join(' ')}`,
     `if command -v systemctl >/dev/null 2>&1; then systemctl enable --now php${assertPhpVersion(version)}-fpm; fi`,
     ''
