@@ -34,6 +34,7 @@ export interface SiteLogRequest {
   source: SiteLogSource
   file: string
   lines: number
+  user?: string | null
 }
 
 export type SiteLogResult =

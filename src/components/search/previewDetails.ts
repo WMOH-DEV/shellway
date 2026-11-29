@@ -8,7 +8,7 @@ export type PreviewBody =
   | { kind: 'none' }
 
 const SUBTITLE_SEPARATOR = ' · '
-export const FILTER_SYNTAX = 'table.column value · = != > < >= <= · null !null · table:id'
+export const FILTER_SYNTAX = 'table.column text (contains) · = != !~ > < >= <= · null !null · table:id'
 
 function payloadString(payload: unknown, key: string): string | null {
   if (typeof payload !== 'object' || payload === null) return null

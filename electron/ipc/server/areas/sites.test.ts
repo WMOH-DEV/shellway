@@ -19,6 +19,20 @@ describe('server:sites:tail', () => {
     expect(fake.calls[0].stdin).toContain('tail -n 100')
   })
 
+  it('reads the app log as the site user, whose home holds the site config', async () => {
+    const fake = new FakeRemoteExec().on('sudo -n -u deploy', { stdout: 'line\n' })
+    const result = await tailSiteLog(contextWith(fake), 'c1', { site: 'app', source: 'app', file: 'storage/logs/laravel.log', lines: 10, user: 'deploy' })
+    expect(result).toEqual({ success: true, data: { state: 'ok', text: 'line\n' } })
+    expect(fake.calls[0].command).toMatch(/^sudo -n -u deploy -H -- sh -c /)
+    expect(fake.calls[0].stdin).toContain('"$HOME/.shellway-deploy/sites/app/site.conf"')
+  })
+
+  it('reads web server logs as the login user even when the site has its own user', async () => {
+    const fake = new FakeRemoteExec().on('sh -s', { stdout: 'line\n' })
+    await tailSiteLog(contextWith(fake), 'c1', { site: 'app', source: 'error', file: '/var/log/nginx/error.log', lines: 10, user: 'deploy' })
+    expect(fake.calls[0].command).toBe('sh -s')
+  })
+
   it('rejects a path outside the allow-list without touching the server', async () => {
     const fake = new FakeRemoteExec()
     const result = await tailSiteLog(contextWith(fake), 'c1', { site: 'app', source: 'error', file: '/etc/shadow' })

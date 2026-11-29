@@ -9,13 +9,14 @@ export interface LogSourceOption {
   label: string
   source: SiteLogSource
   file: string
+  user?: string | null
 }
 
 const PHP_STACKS = new Set(['laravel', 'php'])
 
 export function logSources(entry: SiteEntry, inventory: SitesInventory | null): LogSourceOption[] {
   const options: LogSourceOption[] = []
-  if (PHP_STACKS.has(siteStack(entry.summary))) options.push({ id: 'app', label: 'laravel.log', source: 'app', file: LARAVEL_LOG })
+  if (PHP_STACKS.has(siteStack(entry.summary))) options.push({ id: 'app', label: 'laravel.log', source: 'app', file: LARAVEL_LOG, user: entry.summary.user })
   const file = siteFile(entry)
   const vhost = file ? vhostFor(inventory, file) : undefined
   const server = vhostServer(vhost?.realPath ?? file ?? '')
