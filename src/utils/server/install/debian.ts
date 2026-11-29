@@ -1,7 +1,7 @@
 import type { ActionStep } from '@/types/server/core'
 import type { OsInfo } from '@/types/server/identity'
 import { installComposerScript, newPhpPackages } from '../../createSite/php'
-import { APT_ENV, APT_GET, APT_INSTALL } from '../apt'
+import { APT_ENV, APT_GET, APT_INSTALL, APT_UPDATE } from '../apt'
 import { NODE_DEFAULT, NODE_MAJORS, POSTGRES_VERSIONS, defaultPhpVersion, findRelease, offeredPhpVersions, releaseSupport, type DebianRelease } from './releases'
 import { LONG, SHORT, aptInstall, aptUpdate, enableService, rootStep, unsupported, withSystemd } from './steps'
 import type { ComponentId, InstallRecipe, InstallRequest } from './types'
@@ -43,27 +43,24 @@ const apache: ComponentBuilder = (_request, release) => supported(
   packagePage(release, 'apache2')
 )
 
+const DROP_ONDREJ_PPA = 'rm -f /etc/apt/sources.list.d/ondrej-ubuntu-php-*'
+
+const SURY_ENABLED = "grep -Eqs '^[^#]*packages\\.sury\\.org/php' /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources"
+
 function phpRepoStep(release: DebianRelease): ActionStep {
-  if (release.phpRepo === 'ondrej') {
-    return rootStep('php-repo', 'Add the ondrej/php package source', [
-      ...aptInstall(['software-properties-common']),
-      'LC_ALL=C.UTF-8 add-apt-repository -y ppa:ondrej/php'
-    ])
-  }
   return rootStep('php-repo', 'Add the packages.sury.org PHP package source', [
+    ...(release.family === 'ubuntu' ? [DROP_ONDREJ_PPA] : []),
     ...aptInstall(['ca-certificates', 'curl']),
     'keyring=$(mktemp --suffix=.deb)',
     'curl -sSLo "$keyring" https://packages.sury.org/debsuryorg-archive-keyring.deb',
     'dpkg -i "$keyring"',
     'rm -f "$keyring"',
-    `echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ ${release.codename} main" > /etc/apt/sources.list.d/php.list`
+    `${SURY_ENABLED} || echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ ${release.codename} main" > /etc/apt/sources.list.d/php.list`
   ])
 }
 
-const phpSource = (release: DebianRelease, fromRepo: boolean): string => {
-  if (!fromRepo) return packagePage(release, 'php')
-  return release.phpRepo === 'ondrej' ? 'https://launchpad.net/~ondrej/+archive/ubuntu/php' : 'https://packages.sury.org/php/README.txt'
-}
+const phpSource = (release: DebianRelease, fromRepo: boolean): string =>
+  fromRepo ? 'https://packages.sury.org/php/README.txt' : packagePage(release, 'php')
 
 const php: ComponentBuilder = (request, release) => {
   const version = request.version ?? defaultPhpVersion(release)
@@ -162,7 +159,7 @@ const certbot: ComponentBuilder = (request) => {
     '  snap install --classic certbot',
     '  ln -sf /snap/bin/certbot /usr/local/bin/certbot',
     'else',
-    `  ${APT_GET} update`,
+    `  ${APT_UPDATE}`,
     `  ${APT_INSTALL} ${['certbot', ...plugins].join(' ')}`,
     'fi'
   ])], 'https://certbot.eff.org/instructions?ws=nginx&os=snap')

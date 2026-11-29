@@ -9,12 +9,12 @@ export interface DebianRelease {
   name: string
   php: string
   postgresql: string
-  phpRepo: 'ondrej' | 'sury' | null
+  phpRepo: 'sury' | null
 }
 
 export const DEBIAN_RELEASES: readonly DebianRelease[] = [
-  { family: 'ubuntu', versionId: '22.04', codename: 'jammy', name: 'Ubuntu 22.04', php: '8.1', postgresql: '14', phpRepo: 'ondrej' },
-  { family: 'ubuntu', versionId: '24.04', codename: 'noble', name: 'Ubuntu 24.04', php: '8.3', postgresql: '16', phpRepo: 'ondrej' },
+  { family: 'ubuntu', versionId: '22.04', codename: 'jammy', name: 'Ubuntu 22.04', php: '8.1', postgresql: '14', phpRepo: 'sury' },
+  { family: 'ubuntu', versionId: '24.04', codename: 'noble', name: 'Ubuntu 24.04', php: '8.3', postgresql: '16', phpRepo: 'sury' },
   { family: 'ubuntu', versionId: '26.04', codename: 'resolute', name: 'Ubuntu 26.04', php: '8.5', postgresql: '18', phpRepo: null },
   { family: 'debian', versionId: '12', codename: 'bookworm', name: 'Debian 12', php: '8.2', postgresql: '15', phpRepo: 'sury' },
   { family: 'debian', versionId: '13', codename: 'trixie', name: 'Debian 13', php: '8.4', postgresql: '17', phpRepo: 'sury' }

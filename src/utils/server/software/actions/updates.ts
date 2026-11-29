@@ -1,6 +1,6 @@
 import type { ActionDefinition, ActionPlan, ServerFacts } from '@/types/server/core'
 import { IDENTITY_PROBE } from '@/types/server/identity'
-import { APT_ENV, APT_GET, assertPackageName } from '../../apt'
+import { APT_ENV, APT_GET, APT_UPDATE, assertPackageName } from '../../apt'
 import { installedPackage } from '../packages'
 import { blockedPlan, LONG_APT, okData, rootCommand, softwarePlan, unsupportedOsMessage } from '../planKit'
 import { shellQuote } from '../sections'
@@ -30,7 +30,7 @@ export const checkUpdatesAction: ActionDefinition<Record<string, never>> = {
     const title = 'Check for updates'
     const updates = updatesOrBlock(title, facts)
     if (isPlan(updates)) return updates
-    return softwarePlan(title, 'Download the latest package lists. Nothing is installed.', [rootCommand('update', 'Refresh package lists', aptScript(`${APT_GET} update`), { timeoutSeconds: 300 })])
+    return softwarePlan(title, 'Download the latest package lists. Nothing is installed.', [rootCommand('update', 'Refresh package lists', aptScript(APT_UPDATE), { timeoutSeconds: 300 })])
   }
 }
 

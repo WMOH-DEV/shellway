@@ -95,16 +95,23 @@ describe('php', () => {
     expect(list[0].script).toContain('systemctl enable --now php8.3-fpm')
   })
 
-  it('adds ppa:ondrej/php on Ubuntu for a version the release does not ship', () => {
+  it('adds packages.sury.org on Ubuntu for a version the release does not ship, dropping the frozen ondrej PPA first', () => {
     const [repo, install] = steps({ component: 'php', version: '8.4' }, NOBLE)
     expect(repo.id).toBe('php-repo')
-    expect(repo.script).toContain('install --no-remove software-properties-common')
-    expect(repo.script).toContain('add-apt-repository -y ppa:ondrej/php')
+    expect(repo.script).toContain('deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ noble main')
+    expect(repo.script).not.toContain('add-apt-repository -y')
+    expect(repo.script.indexOf('rm -f /etc/apt/sources.list.d/ondrej-ubuntu-php-*')).toBeLessThan(repo.script.indexOf('update'))
     expect(install.script).toContain('install --no-remove php8.4-fpm')
   })
 
-  it('always adds the PPA on Ubuntu 22.04 since its own PHP 8.1 is not offered', () => {
+  it('leaves packages.sury.org alone when a source file already enables it, as the PPA migration package does', () => {
+    const [repo] = steps({ component: 'php', version: '8.4' }, NOBLE)
+    expect(repo.script).toContain("grep -Eqs '^[^#]*packages\\.sury\\.org/php' /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources || echo \"deb [signed-by=")
+  })
+
+  it('always adds packages.sury.org on Ubuntu 22.04 since its own PHP 8.1 is not offered', () => {
     expect(steps({ component: 'php' }, JAMMY).map((step) => step.id)).toEqual(['php-repo', 'php-install'])
+    expect(scriptOf({ component: 'php' }, JAMMY)).toContain('https://packages.sury.org/php/ jammy main')
     expect(scriptOf({ component: 'php' }, JAMMY)).toContain('php8.4-fpm')
   })
 
@@ -113,7 +120,7 @@ describe('php', () => {
     expect(repo.script).toContain('https://packages.sury.org/debsuryorg-archive-keyring.deb')
     expect(repo.script).toContain('dpkg -i "$keyring"')
     expect(repo.script).toContain('deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php/ bookworm main')
-    expect(repo.script).not.toContain('ondrej')
+    expect(repo.script).not.toContain('ondrej-ubuntu-php')
   })
 
   it('uses Debian 13 own PHP 8.4 without a source', () => {

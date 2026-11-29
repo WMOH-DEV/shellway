@@ -1,4 +1,5 @@
 import type { InstallPlan, InstallRoute, InstallStep, PrepFacts } from '../../../types/ssl'
+import { APT_UPDATE } from '../../server/apt'
 
 type Plugin = 'nginx' | 'apache'
 
@@ -42,7 +43,7 @@ function distroSetup(facts: PrepFacts): DistroSetup | null {
   const plugin = certbotPlugin(facts)
   if (facts.os.family === 'debian' && facts.packageManager === 'apt') {
     return {
-      prepare: [run('apt-update', 'apt-get update', 'Refreshes the package list')],
+      prepare: [run('apt-update', APT_UPDATE, 'Refreshes the package list')],
       install: `DEBIAN_FRONTEND=noninteractive apt-get install -y --no-remove certbot python3-certbot-${plugin}`,
       alwaysEnableTimer: false,
       timer: 'certbot.timer'

@@ -2,6 +2,7 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
 import { installPlan, installScript } from '../../../../src/utils/ssl/https/installPlan'
+import { APT_UPDATE } from '../../../../src/utils/server/apt'
 import type { ExecOptions } from '../../../utils/sshExec'
 import type { RemoteExec } from '../../deploy/DeployService'
 import { runInstall } from './install'
@@ -39,7 +40,7 @@ describe('runInstall', () => {
     expect(install?.timeoutMs).toBe(15 * 60_000)
     expect(install?.stdin).toContain(PATH_LINE)
     expect(install?.stdin).toContain(script)
-    expect(script).toContain('apt-get update')
+    expect(script).toContain(APT_UPDATE)
     expect(result).toEqual({ code: 0, output: 'Setting up certbot\n' })
     expect(chunks).toEqual(['Setting up certbot\n'])
   })
