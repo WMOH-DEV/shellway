@@ -49,7 +49,7 @@ export function LogsModal({ connectionId, request, onClose }: { connectionId: st
           </div>
         )}
         {text !== null && (
-          <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-nd-border bg-nd-bg-sunken px-3 py-2 font-mono text-xs leading-[1.7] text-nd-text-secondary">
+          <pre className="max-h-[55vh] select-text cursor-text overflow-auto whitespace-pre-wrap break-all rounded-lg border border-nd-border bg-nd-bg-sunken px-3 py-2 font-mono text-xs leading-[1.7] text-nd-text-secondary">
             {text.trim() === '' ? 'The log is empty.' : text}
           </pre>
         )}

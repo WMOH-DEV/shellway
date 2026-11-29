@@ -152,7 +152,7 @@ export function LogViewer({ sections, skipped, live, focusKey, focusRequest, emp
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className={cn('min-h-0 flex-1 overflow-auto py-1 font-mono text-xs leading-relaxed', wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre')}
+        className={cn('min-h-0 flex-1 select-text cursor-text overflow-auto py-1 font-mono text-xs leading-relaxed', wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre')}
       >
         {shown.length === 0 && (
           <div className="px-3 py-2 text-nd-text-muted">{filtering ? 'No lines match' : empty}</div>
